@@ -18,6 +18,17 @@ typedef struct
     uint8_t value;
 } ikp_set_u8_t;
 
+typedef struct
+{
+    uint16_t value;
+} ikp_set_u16_t;
+
+typedef struct
+{
+    char op[16];
+    char id[16];
+} ikp_operator_select_t;
+
 /* Resultado mínimo en respuestas */
 typedef struct                                      /* Payload de respuesta simple */
 {

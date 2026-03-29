@@ -21,7 +21,9 @@ typedef enum                                         /* Campos de la clase SYS *
     IKP_SYS_UPTIME          = 0x07,                 /* Tiempo desde reinicio */
     IKP_SYS_RESET           = 0x08,                 /* Recurso asociado a reset */
     IKP_SYS_TEST_CHANNELS   = 0x09,                 /* testchn */
-    IKP_SYS_METEO_ENABLE    = 0x0A                  /* em=0 / em=1 */
+    IKP_SYS_METEO_ENABLE    = 0x0A,                 /* em=0 / em=1 */
+    IKP_SYS_OPERATOR_SCAN   = 0x0B,                 /* Escaneo de operadores móviles */
+    IKP_SYS_OPERATOR_SELECT = 0x0C                  /* Selección de operador móvil */
 } ikp_sys_field_t;                                  /* Tipo de campos SYS */
 
 /* ---------- PWR ---------- */
@@ -110,6 +112,69 @@ typedef enum                                         /* Campos de la clase CAP *
     IKP_CAP_FIELDS  = 0x03,                         /* Campos soportados */
     IKP_CAP_ACTIONS = 0x04                          /* Acciones soportadas */
 } ikp_cap_field_t;                                  /* Tipo de campos CAP */
+
+/* ---------- CFG ---------- */
+typedef enum
+{
+    IKP_CFG_MQTT_PERIOD = 0x01
+} ikp_cfg_field_t;
+
+static inline const char *ikp_sys_field_name(uint8_t field)
+{
+    switch ((ikp_sys_field_t)field)
+    {
+        case IKP_SYS_INFO:            return "IKP_SYS_INFO";
+        case IKP_SYS_FW_VER:          return "IKP_SYS_FW_VER";
+        case IKP_SYS_HW_VER:          return "IKP_SYS_HW_VER";
+        case IKP_SYS_IMEI:            return "IKP_SYS_IMEI";
+        case IKP_SYS_MODULES:         return "IKP_SYS_MODULES";
+        case IKP_SYS_STATUS:          return "IKP_SYS_STATUS";
+        case IKP_SYS_UPTIME:          return "IKP_SYS_UPTIME";
+        case IKP_SYS_RESET:           return "IKP_SYS_RESET";
+        case IKP_SYS_TEST_CHANNELS:   return "IKP_SYS_TEST_CHANNELS";
+        case IKP_SYS_METEO_ENABLE:    return "IKP_SYS_METEO_ENABLE";
+        case IKP_SYS_OPERATOR_SCAN:   return "IKP_SYS_OPERATOR_SCAN";
+        case IKP_SYS_OPERATOR_SELECT: return "IKP_SYS_OPERATOR_SELECT";
+        default:                      return "IKP_SYS_FIELD_UNKNOWN";
+    }
+}
+
+static inline const char *ikp_rly_field_name(uint8_t field)
+{
+    switch ((ikp_rly_field_t)field)
+    {
+        case IKP_RLY_STATE: return "IKP_RLY_STATE";
+        default:            return "IKP_RLY_FIELD_UNKNOWN";
+    }
+}
+
+static inline const char *ikp_cfg_field_name(uint8_t field)
+{
+    switch ((ikp_cfg_field_t)field)
+    {
+        case IKP_CFG_MQTT_PERIOD: return "IKP_CFG_MQTT_PERIOD";
+        default:                  return "IKP_CFG_FIELD_UNKNOWN";
+    }
+}
+
+static inline const char *ikp_field_name(uint8_t obj_class, uint8_t field)
+{
+    switch ((ikp_class_t)obj_class)
+    {
+        case IKP_CLASS_SYS:
+            return ikp_sys_field_name(field);
+
+        case IKP_CLASS_RLY:
+        case IKP_CLASS_EXP_RLY:
+            return ikp_rly_field_name(field);
+
+        case IKP_CLASS_CFG:
+            return ikp_cfg_field_name(field);
+
+        default:
+            return "IKP_FIELD_UNKNOWN";
+    }
+}
 
 #ifdef __cplusplus                                   /* Si se compila desde C++ */
 }                                                   /* Cierre de extern "C" */

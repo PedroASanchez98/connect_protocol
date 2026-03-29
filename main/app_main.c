@@ -12,10 +12,11 @@
 #include "ikos_protocol_core.h"
 #include "ikos_protocol_message.h"
 #include "ikos_protocol_payloads.h"
+#include "ikos_protocol_fields.h"
 #include "ikos_protocol_mqtt_legacy.h"
 
-#define WIFI_SSID      "DESKTOP-33BCRSJ"
-#define WIFI_PASSWORD  "27iyJ159"
+#define WIFI_SSID      "PEDRO 6871"
+#define WIFI_PASSWORD  "4X51z901"
 #define MQTT_BROKER_URI "mqtt://192.168.137.1"
 #define MQTT_TOPIC_SUBSCRIPTION "ikos/node/+/cmd/#"
 
@@ -51,7 +52,7 @@ static void mqtt_event_handler(void *handler_args,
                                void *event_data)
 {
     esp_mqtt_event_handle_t event = event_data;
-
+    
     switch ((esp_mqtt_event_id_t)event_id)
     {
         case MQTT_EVENT_CONNECTED:
@@ -64,6 +65,8 @@ static void mqtt_event_handler(void *handler_args,
             char topic[50] = {0};
             char data[IKP_MAX_PAYLOAD_SIZE - sizeof(topic)] = {0};
             ikp_msg_t msg;
+
+            ESP_LOGI("MQTT", "DATA EVENT received");
 
             if (event->topic_len >= sizeof(topic))
             {
@@ -80,27 +83,26 @@ static void mqtt_event_handler(void *handler_args,
             memcpy(topic, event->topic, event->topic_len);
             memcpy(data, event->data, event->data_len);
 
-            if (ikp_mqtt_legacy_parse(topic, data, &msg))
+            ESP_LOGI("MQTT", "TOPIC=%s", topic);
+            ESP_LOGI("MQTT", "DATA=%s", data);
+
+            bool ok = ikp_mqtt_legacy_parse(topic, data, &msg);
+
+            ESP_LOGI("MQTT", "Parse returned: %s", ok ? "true" : "false");
+
+            if (ok)
             {
-                ESP_LOGI("IKP", "Parse OK");
-                ESP_LOGI("IKP", "Class: %u", msg.obj_class);
-                ESP_LOGI("IKP", "Op: %u", msg.op);
-                ESP_LOGI("IKP", "Target: %u", msg.target);
-                ESP_LOGI("IKP", "Field: %u", msg.field);
+                ESP_LOGI("IKP", "Class      : %s (%u)", ikp_class_name(msg.obj_class), msg.obj_class);
+                ESP_LOGI("IKP", "Op         : %s (%u)", ikp_op_name(msg.op), msg.op);
+                ESP_LOGI("IKP", "Target     : %u", msg.target);
+                ESP_LOGI("IKP", "Field      : %s (%u)", ikp_field_name(msg.obj_class, msg.field), msg.field);
                 ESP_LOGI("IKP", "Payload len: %u", msg.payload_len);
 
-                if (msg.payload_len == sizeof(ikp_set_state_u8_t))
+                if (msg.payload_len > 0U)
                 {
-                    ESP_LOGI("IKP", "State: %u", msg.payload[0]);
+                    ESP_LOGI("IKP", "Payload[0] : %u", msg.payload[0]);
                 }
             }
-            else
-            {
-                ESP_LOGE("IKP", "Parse FAIL");
-            }
-
-            ESP_LOGI("MQTT", "TOPIC=%.*s", event->topic_len, event->topic);
-            ESP_LOGI("MQTT", "DATA=%.*s", event->data_len, event->data);
             break;
         }
 
